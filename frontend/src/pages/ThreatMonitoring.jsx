@@ -7,7 +7,7 @@ import {
   Clock,
 } from "lucide-react";
 
-const API_URL = "http://localhost:5000/api/threats";
+const API_URL = "https://cybershield-backend-bf81.onrender.com/api/threats";
 
 const emptyForm = {
   type: "",

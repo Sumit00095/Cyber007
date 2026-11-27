@@ -28,8 +28,8 @@ function SecurityReports() {
       };
 
       const [threatResponse, alertResponse] = await Promise.all([
-        fetch("http://localhost:5000/api/threats", { headers }),
-        fetch("http://localhost:5000/api/alerts", { headers }),
+      fetch("https://cybershield-backend-bf81.onrender.com/api/threats", { headers }),
+      fetch("https://cybershield-backend-bf81.onrender.com/api/alerts", { headers }),
       ]);
 
       if (!threatResponse.ok || !alertResponse.ok) {

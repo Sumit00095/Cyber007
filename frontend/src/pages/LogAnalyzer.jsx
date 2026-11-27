@@ -14,7 +14,7 @@ import {
 
 import "./LogAnalyzer.css";
 
-const AI_API_URL = "http://127.0.0.1:8000/analyze-logs";
+const AI_API_URL = "https://cyber007.onrender.com/analyze-logs";
 
 function LogAnalyzer() {
   const [fileName, setFileName] = useState("");

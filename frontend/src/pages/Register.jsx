@@ -29,11 +29,14 @@ export default function Register() {
     setLoading(true);
 
     try {
-      await axios.post("http://localhost:5000/api/auth/register", {
-        name,
-        email,
-        password,
-      });
+      await axios.post(
+  "https://cybershield-backend-bf81.onrender.com/api/auth/register",
+  {
+    name,
+    email,
+    password,
+  }
+);
 
       alert("Registration successful! Please login.");
       navigate("/");

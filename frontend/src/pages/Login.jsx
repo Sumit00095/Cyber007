@@ -21,11 +21,10 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        "http://localhost:5000/api/auth/login",
-        { email, password }
-      );
-
+     const response = await axios.post(
+  "https://cybershield-backend-bf81.onrender.com/api/auth/login",
+  { email, password }
+);
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("user", JSON.stringify(response.data.user));
 

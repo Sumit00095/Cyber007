@@ -24,7 +24,7 @@ function SecurityAlerts() {
     setError("");
 
     try {
-      const response = await fetch("http://localhost:5000/api/alerts", {
+      const response = await fetch("https://cybershield-backend-bf81.onrender.com/api/alerts", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -54,7 +54,7 @@ function SecurityAlerts() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/alerts/${alertId}/read`,
+       `https://cybershield-backend-bf81.onrender.com/api/alerts/${alertId}/read`,
         {
           method: "PATCH",
           headers: {
@@ -87,7 +87,7 @@ function SecurityAlerts() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/alerts/mark-all-read",
+       "https://cybershield-backend-bf81.onrender.com/api/alerts/mark-all-read",
         {
           method: "PATCH",
           headers: {
@@ -127,7 +127,7 @@ function SecurityAlerts() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/alerts/${alertId}`,
+       `https://cybershield-backend-bf81.onrender.com/api/alerts/${alertId}`,
         {
           method: "DELETE",
           headers: {

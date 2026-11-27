@@ -41,7 +41,7 @@ function AIPhishing() {
     try {
       // STEP 1: Analyze URL using the ML model
       const response = await fetch(
-        "http://localhost:5000/api/ai/predict",
+        "https://cybershield-backend-bf81.onrender.com/api/ai/predict",
         {
           method: "POST",
           headers: {
@@ -94,7 +94,7 @@ function AIPhishing() {
           setThreatStatus("saving");
 
           const threatResponse = await fetch(
-            "http://localhost:5000/api/threats",
+            "https://cybershield-backend-bf81.onrender.com/api/threats",
             {
               method: "POST",
               headers: {
@@ -147,7 +147,7 @@ function AIPhishing() {
           };
 
           const alertResponse = await fetch(
-            "http://localhost:5000/api/alerts",
+            "https://cybershield-backend-bf81.onrender.com/api/alerts",
             {
               method: "POST",
               headers: {
