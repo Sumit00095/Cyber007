@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Bell,
   ShieldAlert,
@@ -9,6 +9,9 @@ import {
   Loader2,
   CheckCheck,
 } from "lucide-react";
+import { API_BASE_URL, getStoredToken } from "../config/api";
+
+const ALERTS_API_URL = `${API_BASE_URL}/api/alerts`;
 
 function SecurityAlerts() {
   const [alerts, setAlerts] = useState([]);
@@ -16,27 +19,30 @@ function SecurityAlerts() {
   const [error, setError] = useState("");
   const [actionLoading, setActionLoading] = useState("");
 
-  const token = localStorage.getItem("token");
-
   // Fetch alerts from backend
+  const loadAlerts = useCallback(async () => {
+    const token = getStoredToken();
+    const response = await fetch(ALERTS_API_URL, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to load alerts");
+    }
+
+    return data.alerts || [];
+  }, []);
+
   const fetchAlerts = async () => {
     setLoading(true);
     setError("");
-
     try {
-      const response = await fetch("https://cybershield-backend-bf81.onrender.com/api/alerts", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to load alerts");
-      }
-
-      setAlerts(data.alerts || []);
+      const data = await loadAlerts();
+      setAlerts(data);
     } catch (err) {
       setError(err.message || "Unable to load security alerts.");
     } finally {
@@ -45,16 +51,38 @@ function SecurityAlerts() {
   };
 
   useEffect(() => {
-    fetchAlerts();
-  }, []);
+    let cancelled = false;
+    loadAlerts()
+      .then((data) => {
+        if (!cancelled) {
+          setAlerts(data);
+          setError("");
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err.message || "Unable to load security alerts.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loadAlerts]);
 
   // Mark one alert as read
   const markAsRead = async (alertId) => {
     setActionLoading(alertId);
 
     try {
+      const token = getStoredToken();
       const response = await fetch(
-       `https://cybershield-backend-bf81.onrender.com/api/alerts/${alertId}/read`,
+        `${ALERTS_API_URL}/${alertId}/read`,
         {
           method: "PATCH",
           headers: {
@@ -86,8 +114,9 @@ function SecurityAlerts() {
     setActionLoading("all");
 
     try {
+      const token = getStoredToken();
       const response = await fetch(
-       "https://cybershield-backend-bf81.onrender.com/api/alerts/mark-all-read",
+        `${ALERTS_API_URL}/mark-all-read`,
         {
           method: "PATCH",
           headers: {
@@ -126,8 +155,9 @@ function SecurityAlerts() {
     setActionLoading(alertId);
 
     try {
+      const token = getStoredToken();
       const response = await fetch(
-       `https://cybershield-backend-bf81.onrender.com/api/alerts/${alertId}`,
+        `${ALERTS_API_URL}/${alertId}`,
         {
           method: "DELETE",
           headers: {

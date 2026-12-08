@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Plus,
   ShieldAlert,
@@ -6,8 +6,9 @@ import {
   RefreshCw,
   Clock,
 } from "lucide-react";
+import { API_BASE_URL, getStoredToken } from "../config/api";
 
-const API_URL = "https://cybershield-backend-bf81.onrender.com/api/threats";
+const API_URL = `${API_BASE_URL}/api/threats`;
 
 const emptyForm = {
   type: "",
@@ -24,28 +25,29 @@ export default function ThreatMonitoring() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  const getToken = () => localStorage.getItem("token");
-
   // Fetch threats from MongoDB
+  const loadThreats = useCallback(async () => {
+    const token = getStoredToken();
+    const response = await fetch(API_URL, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to fetch threats");
+    }
+
+    return Array.isArray(data) ? data : [];
+  }, []);
+
   const fetchThreats = async () => {
     setLoading(true);
     setError("");
-
     try {
-      const token = getToken();
-
-      const response = await fetch(API_URL, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to fetch threats");
-      }
-
+      const data = await loadThreats();
       setThreats(data);
     } catch (err) {
       setError(err.message || "Unable to load threats");
@@ -55,8 +57,29 @@ export default function ThreatMonitoring() {
   };
 
   useEffect(() => {
-    fetchThreats();
-  }, []);
+    let cancelled = false;
+    loadThreats()
+      .then((data) => {
+        if (!cancelled) {
+          setThreats(data);
+          setError("");
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err.message || "Unable to load threats");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loadThreats]);
 
   // Form input changes
   const handleChange = (e) => {
@@ -75,7 +98,7 @@ export default function ThreatMonitoring() {
     setMessage("");
 
     try {
-      const token = getToken();
+      const token = getStoredToken();
 
       const response = await fetch(API_URL, {
         method: "POST",
@@ -109,7 +132,7 @@ export default function ThreatMonitoring() {
     setMessage("");
 
     try {
-      const token = getToken();
+      const token = getStoredToken();
 
       const response = await fetch(`${API_URL}/${id}/status`, {
         method: "PATCH",
@@ -145,7 +168,7 @@ export default function ThreatMonitoring() {
     setMessage("");
 
     try {
-      const token = getToken();
+      const token = getStoredToken();
 
       const response = await fetch(`${API_URL}/${id}`, {
         method: "DELETE",

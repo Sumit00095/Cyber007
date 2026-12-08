@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { API_BASE_URL } from "../config/api";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -30,13 +31,13 @@ export default function Register() {
 
     try {
       await axios.post(
-  "https://cybershield-backend-bf81.onrender.com/api/auth/register",
-  {
-    name,
-    email,
-    password,
-  }
-);
+        `${API_BASE_URL}/api/auth/register`,
+        {
+          name,
+          email,
+          password,
+        }
+      );
 
       alert("Registration successful! Please login.");
       navigate("/");

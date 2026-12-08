@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const router = express.Router();
 
 const Threat = require("../models/Threat");
@@ -21,7 +22,7 @@ router.get("/", async (req, res) => {
 // POST create a new threat
 router.post("/", async (req, res) => {
   try {
-    const { type, source, severity, description } = req.body;
+    const { type, source, severity, description, detectedBy } = req.body;
 
     if (!type || !source || !severity || !description) {
       return res.status(400).json({
@@ -42,6 +43,7 @@ router.post("/", async (req, res) => {
       source,
       severity,
       description,
+      detectedBy: detectedBy || "Manual Entry",
       userId: req.user.id,
     });
 
@@ -60,6 +62,10 @@ router.post("/", async (req, res) => {
 // PATCH update threat status
 router.patch("/:id/status", async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: "Invalid threat ID" });
+    }
+
     const { status } = req.body;
 
     const allowedStatus = ["Open", "Investigating", "Resolved"];
@@ -100,6 +106,10 @@ router.patch("/:id/status", async (req, res) => {
 // DELETE a threat
 router.delete("/:id", async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: "Invalid threat ID" });
+    }
+
     const threat = await Threat.findOneAndDelete({
       _id: req.params.id,
       userId: req.user.id,

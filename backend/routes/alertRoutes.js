@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const router = express.Router();
 
 const Alert = require("../models/Alert");
@@ -91,10 +92,46 @@ router.get("/unread-count", authMiddleware, async (req, res) => {
 });
 
 // ==========================================
+// MARK ALL ALERTS AS READ
+// ==========================================
+router.patch("/mark-all-read", authMiddleware, async (req, res) => {
+  try {
+    await Alert.updateMany(
+      {
+        userId: req.user.id,
+        status: "Unread",
+      },
+      {
+        status: "Read",
+      }
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "All alerts marked as read",
+    });
+  } catch (error) {
+    console.error("Mark all alerts read error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to update alerts",
+    });
+  }
+});
+
+// ==========================================
 // MARK ONE ALERT AS READ
 // ==========================================
 router.patch("/:id/read", authMiddleware, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid alert ID",
+      });
+    }
+
     const alert = await Alert.findOneAndUpdate(
       {
         _id: req.params.id,
@@ -131,39 +168,17 @@ router.patch("/:id/read", authMiddleware, async (req, res) => {
 });
 
 // ==========================================
-// MARK ALL ALERTS AS READ
-// ==========================================
-router.patch("/mark-all-read", authMiddleware, async (req, res) => {
-  try {
-    await Alert.updateMany(
-      {
-        userId: req.user.id,
-        status: "Unread",
-      },
-      {
-        status: "Read",
-      }
-    );
-
-    res.status(200).json({
-      success: true,
-      message: "All alerts marked as read",
-    });
-  } catch (error) {
-    console.error("Mark all alerts read error:", error);
-
-    res.status(500).json({
-      success: false,
-      message: "Failed to update alerts",
-    });
-  }
-});
-
-// ==========================================
 // DELETE AN ALERT
 // ==========================================
 router.delete("/:id", authMiddleware, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid alert ID",
+      });
+    }
+
     const alert = await Alert.findOneAndDelete({
       _id: req.params.id,
       userId: req.user.id,

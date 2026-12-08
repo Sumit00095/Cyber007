@@ -1,4 +1,5 @@
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const express = require("express");
 const cors = require("cors");
@@ -11,16 +12,25 @@ const alertRoutes = require("./routes/alertRoutes");
 const app = express();
 
 // Middleware
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "http://localhost:5174",
+  "http://127.0.0.1:5174",
+  "https://cyber007-ashen.vercel.app",
+];
+
+if (process.env.FRONTEND_URL) {
+  allowedOrigins.push(process.env.FRONTEND_URL);
+}
+
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "https://cyber007-ashen.vercel.app",
-    ],
+    origin: allowedOrigins,
   })
 );
-app.use(express.json());
-app.use("/api/ai", aiRoutes);
+app.use(express.json({ limit: "1mb" }));
+app.use("/api/ai", authMiddleware, aiRoutes);
 // Home route
 app.get("/", (req, res) => {
   res.send("CyberShield Backend is running!");

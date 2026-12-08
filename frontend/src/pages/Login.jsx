@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ShieldCheck, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { API_BASE_URL } from "../config/api";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -22,9 +23,9 @@ export default function Login() {
 
     try {
      const response = await axios.post(
-  "https://cybershield-backend-bf81.onrender.com/api/auth/login",
-  { email, password }
-);
+        `${API_BASE_URL}/api/auth/login`,
+        { email, password }
+      );
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("user", JSON.stringify(response.data.user));
 

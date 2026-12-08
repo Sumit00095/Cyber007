@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
 import ThreatMonitoring from "./ThreatMonitoring";
@@ -7,6 +8,12 @@ import AIPhishing from "./AIPhishing";
 import SecurityAlerts from "./SecurityAlerts";
 import SecurityReports from "./SecurityReports";
 import LogAnalyzer from "./LogAnalyzer";
+import {
+  API_BASE_URL,
+  clearAuthSession,
+  getStoredToken,
+  getStoredUser,
+} from "../config/api";
 
 import {
   ShieldAlert,
@@ -411,32 +418,38 @@ export default function Dashboard() {
   const [threats, setThreats] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
-  const user = JSON.parse(
-    localStorage.getItem("user") || "null"
-  );
+  const user = getStoredUser();
 
-  // Fetch MongoDB threats
+  // Fetch MongoDB threats when viewing overview
   useEffect(() => {
+    if (activePage !== "dashboard") return;
+
+    let cancelled = false;
+
     const fetchThreats = async () => {
       try {
-        const token = localStorage.getItem("token");
+        const token = getStoredToken();
 
         if (!token) {
-          throw new Error(
-            "Login session not found. Please log in again."
-          );
+          clearAuthSession();
+          navigate("/", { replace: true });
+          return;
         }
 
-        const response = await fetch(
-"https://cybershield-backend-bf81.onrender.com/api/threats",
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const response = await fetch(`${API_BASE_URL}/api/threats`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (response.status === 401) {
+          clearAuthSession();
+          navigate("/", { replace: true });
+          return;
+        }
 
         const data = await response.json();
 
@@ -446,18 +459,29 @@ export default function Dashboard() {
           );
         }
 
-        setThreats(Array.isArray(data) ? data : []);
+        if (!cancelled) {
+          setThreats(Array.isArray(data) ? data : []);
+          setError("");
+        }
       } catch (err) {
-        setError(
-          err.message || "Unable to connect to the backend."
-        );
+        if (!cancelled) {
+          setError(
+            err.message || "Unable to connect to the backend."
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     fetchThreats();
-  }, []);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activePage, navigate]);
 
   return (
     <div className="dashboard-layout">

@@ -25,12 +25,15 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "http://localhost:3001",
         "http://127.0.0.1:3001",
         "http://localhost:3002",
         "http://127.0.0.1:3002",
+        "https://cyber007-ashen.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -132,9 +135,12 @@ def predict_url(request: URLRequest):
         # Dataset labels:
         # 0 = Phishing
         # 1 = Legitimate
+        classes = list(getattr(model, "classes_", [0, 1]))
+        phishing_idx = classes.index(0) if 0 in classes else 0
+        legitimate_idx = classes.index(1) if 1 in classes else 1
 
-        phishing_probability = float(probabilities[0])
-        legitimate_probability = float(probabilities[1])
+        phishing_probability = float(probabilities[phishing_idx])
+        legitimate_probability = float(probabilities[legitimate_idx])
 
         result = (
             "Phishing"

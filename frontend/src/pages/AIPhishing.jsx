@@ -9,6 +9,7 @@ import {
   CheckCircle,
   XCircle,
 } from "lucide-react";
+import { API_BASE_URL, getStoredToken } from "../config/api";
 
 function AIPhishing() {
   const [url, setUrl] = useState("");
@@ -39,14 +40,16 @@ function AIPhishing() {
     setAlertError("");
 
     try {
+      const token = getStoredToken();
+
       // STEP 1: Analyze URL using the ML model
       const response = await fetch(
-        "https://cybershield-backend-bf81.onrender.com/api/ai/predict",
+        `${API_BASE_URL}/api/ai/predict`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({ url: url.trim() }),
         }
@@ -94,7 +97,7 @@ function AIPhishing() {
           setThreatStatus("saving");
 
           const threatResponse = await fetch(
-            "https://cybershield-backend-bf81.onrender.com/api/threats",
+            `${API_BASE_URL}/api/threats`,
             {
               method: "POST",
               headers: {
@@ -147,7 +150,7 @@ function AIPhishing() {
           };
 
           const alertResponse = await fetch(
-            "https://cybershield-backend-bf81.onrender.com/api/alerts",
+            `${API_BASE_URL}/api/alerts`,
             {
               method: "POST",
               headers: {

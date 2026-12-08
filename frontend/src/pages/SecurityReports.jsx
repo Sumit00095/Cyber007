@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   FileText,
   ShieldAlert,
@@ -9,6 +9,7 @@ import {
   RefreshCw,
   AlertTriangle,
 } from "lucide-react";
+import { API_BASE_URL, getStoredToken } from "../config/api";
 
 function SecurityReports() {
   const [threats, setThreats] = useState([]);
@@ -16,36 +17,39 @@ function SecurityReports() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const token = localStorage.getItem("token");
+  const loadReportData = useCallback(async () => {
+    const token = getStoredToken();
+    const headers = {
+      Authorization: `Bearer ${token}`,
+    };
+
+    const [threatResponse, alertResponse] = await Promise.all([
+      fetch(`${API_BASE_URL}/api/threats`, { headers }),
+      fetch(`${API_BASE_URL}/api/alerts`, { headers }),
+    ]);
+
+    if (!threatResponse.ok || !alertResponse.ok) {
+      throw new Error("Failed to load security report data.");
+    }
+
+    const threatData = await threatResponse.json();
+    const alertData = await alertResponse.json();
+
+    return {
+      threats: Array.isArray(threatData)
+        ? threatData
+        : threatData.threats || [],
+      alerts: alertData.alerts || [],
+    };
+  }, []);
 
   const fetchReportData = async () => {
     setLoading(true);
     setError("");
-
     try {
-      const headers = {
-        Authorization: `Bearer ${token}`,
-      };
-
-      const [threatResponse, alertResponse] = await Promise.all([
-      fetch("https://cybershield-backend-bf81.onrender.com/api/threats", { headers }),
-      fetch("https://cybershield-backend-bf81.onrender.com/api/alerts", { headers }),
-      ]);
-
-      if (!threatResponse.ok || !alertResponse.ok) {
-        throw new Error("Failed to load security report data.");
-      }
-
-      const threatData = await threatResponse.json();
-      const alertData = await alertResponse.json();
-
-      setThreats(
-        Array.isArray(threatData)
-          ? threatData
-          : threatData.threats || []
-      );
-
-      setAlerts(alertData.alerts || []);
+      const data = await loadReportData();
+      setThreats(data.threats);
+      setAlerts(data.alerts);
     } catch (err) {
       setError(err.message || "Unable to load report data.");
     } finally {
@@ -54,8 +58,30 @@ function SecurityReports() {
   };
 
   useEffect(() => {
-    fetchReportData();
-  }, []);
+    let cancelled = false;
+    loadReportData()
+      .then((data) => {
+        if (!cancelled) {
+          setThreats(data.threats);
+          setAlerts(data.alerts);
+          setError("");
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err.message || "Unable to load report data.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loadReportData]);
 
   const totalThreats = threats.length;
 

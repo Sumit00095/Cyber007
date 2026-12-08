@@ -4,7 +4,6 @@ import {
   ShieldAlert,
   Brain,
   FileSearch,
-  Activity,
   Bell,
   FileText,
   LogOut,

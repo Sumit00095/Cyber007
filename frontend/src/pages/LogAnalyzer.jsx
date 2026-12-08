@@ -13,8 +13,9 @@ import {
 } from "lucide-react";
 
 import "./LogAnalyzer.css";
+import { API_BASE_URL, getStoredToken } from "../config/api";
 
-const AI_API_URL = "https://cyber007.onrender.com/analyze-logs";
+const AI_API_URL = `${API_BASE_URL}/api/ai/analyze-logs`;
 
 function LogAnalyzer() {
   const [fileName, setFileName] = useState("");
@@ -75,10 +76,12 @@ function LogAnalyzer() {
     setApiError("");
 
     try {
+      const token = getStoredToken();
       const response = await fetch(AI_API_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           logs: logText,
@@ -89,7 +92,7 @@ function LogAnalyzer() {
 
       if (!response.ok) {
         throw new Error(
-          data.detail || "Log analysis failed. Please try again."
+          data.message || data.detail || "Log analysis failed. Please try again."
         );
       }
 
